@@ -1,50 +1,54 @@
 package me.whereareiam.intercept.platform.common.interceptor.packetevents.chat;
 
-import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.event.PacketListenerAbstract;
-import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChatMessage;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSystemChatMessage;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.intercept.common.util.LocaleUtil;
 import me.whereareiam.intercept.interceptor.chat.ChatInterceptionProcessor;
 import me.whereareiam.intercept.interceptor.chat.ChatInterceptor;
 import me.whereareiam.intercept.model.interception.chat.ChatInterceptionContext;
+import me.whereareiam.intercept.platform.common.interceptor.packetevents.PacketProcessor;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * PacketEvents-based implementation of chat interceptor.
+ * Processes chat-related packets (CHAT_MESSAGE and SYSTEM_CHAT_MESSAGE with overlay=false).
+ * <p>
+ * This processor does NOT register its own PacketEvents listener.
+ * Instead, it is called by {@link me.whereareiam.intercept.platform.common.interceptor.packetevents.PacketEventsPacketRouter}.
  */
-public class PacketEventsChatInterceptionProcessor implements ChatInterceptor {
+@RequiredArgsConstructor
+public class PacketEventsChatInterceptionProcessor implements ChatInterceptor, PacketProcessor {
 	private final ChatInterceptionProcessor processor;
-	private final PacketListenerAbstract listener;
 
-	public PacketEventsChatInterceptionProcessor(ChatInterceptionProcessor processor) {
-		this.processor = processor;
-
-		this.listener = new PacketListenerAbstract(PacketListenerPriority.NORMAL) {
-			@Override
-			public void onPacketSend(@NotNull PacketSendEvent event) {
-				if (event.getPacketType() == PacketType.Play.Server.SYSTEM_CHAT_MESSAGE)
-					handleSystemChatMessage(event);
-			}
-		};
-
-		PacketEvents.getAPI().getEventManager().registerListener(listener);
+	@Override
+	public Map<PacketTypeCommon, Consumer<PacketSendEvent>> getPacketHandlers() {
+		return Map.of(
+				PacketType.Play.Server.CHAT_MESSAGE, this::processChatMessagePacket,
+				PacketType.Play.Server.SYSTEM_CHAT_MESSAGE, this::processSystemChatMessagePacket
+		);
 	}
 
-	private void handleSystemChatMessage(PacketSendEvent event) {
-		WrapperPlayServerSystemChatMessage packet = new WrapperPlayServerSystemChatMessage(event);
+	/**
+	 * Processes a CHAT_MESSAGE packet (player chat messages).
+	 * Called by the packet router.
+	 *
+	 * @param event The packet send event
+	 */
+	private void processChatMessagePacket(PacketSendEvent event) {
+		WrapperPlayServerChatMessage packet = new WrapperPlayServerChatMessage(event);
 		Player player = event.getPlayer();
-		Component message = packet.getMessage();
+		Component message = packet.getMessage().getChatContent();
 
-		String[] parts = player.getLocale().split("_", 2);
-		Locale locale = parts.length > 1
-				? new Locale(parts[0], parts[1])
-				: new Locale(parts[0]);
+		Locale locale = LocaleUtil.parseLocale(player.getLocale());
 
 		ChatInterceptionContext context = new ChatInterceptionContext(
 				player.getUniqueId(),
@@ -54,13 +58,48 @@ public class PacketEventsChatInterceptionProcessor implements ChatInterceptor {
 
 		Component processedMessage = processor.processChat(context);
 
-		if (processedMessage != null && !processedMessage.equals(message))
+		if (processedMessage != null && !processedMessage.equals(message)) {
+			packet.getMessage().setChatContent(processedMessage);
+			event.markForReEncode(true);
+		}
+	}
+
+	/**
+	 * Processes a SYSTEM_CHAT_MESSAGE packet with overlay=false (chat area messages).
+	 * Called by the packet router.
+	 *
+	 * @param event The packet send event
+	 */
+	private void processSystemChatMessagePacket(PacketSendEvent event) {
+		WrapperPlayServerSystemChatMessage packet = new WrapperPlayServerSystemChatMessage(event);
+
+		// Only process if it's NOT an overlay (action bar is handled separately)
+		if (packet.isOverlay()) {
+			return;
+		}
+
+		Player player = event.getPlayer();
+		Component message = packet.getMessage();
+
+		Locale locale = LocaleUtil.parseLocale(player.getLocale());
+
+		ChatInterceptionContext context = new ChatInterceptionContext(
+				player.getUniqueId(),
+				locale,
+				message
+		);
+
+		Component processedMessage = processor.processChat(context);
+
+		if (processedMessage != null && !processedMessage.equals(message)) {
 			packet.setMessage(processedMessage);
+			event.markForReEncode(true);
+		}
 	}
 
 	@Override
 	public void shutdown() {
-		PacketEvents.getAPI().getEventManager().unregisterListener(listener);
+		// No-op: listener lifecycle is managed by the router
 	}
 }
 
