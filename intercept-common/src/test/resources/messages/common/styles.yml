@@ -1,16 +1,17 @@
-prefix: "<m:common.colors.secondary>[<m:common.colors.primary>Intercept<m:common.colors.secondary>]"
+prefix: "<ref:common.colors.secondary>[<ref:common.colors.primary>Intercept<ref:common.colors.secondary>]"
 
-player-name: "<m:common.colors.primary><p:name><reset>"
+player-name: "<ref:common.colors.primary><p:name><reset>"
 
 separator:
-  - "<m:common.colors.secondary>????????????????????"
+  - "<ref:common.colors.secondary>╔════════════════════╗"
 
-error-format: "<m:common.colors.error>? <p:message>"
+error:
+  format: "<ref:common.colors.error>? <p:message>"
+  box:
+    - "<ref:common.colors.error>╔═════════════════════╗"
+    - "<ref:common.colors.error>║ <bold><p:title></bold>"
+    - "<ref:common.colors.error>║ <p:message>"
+    - "<ref:common.colors.error>╚═════════════════════╝"
 
-success-format: "<m:common.colors.success>ћ <p:message>"
-
-error-box:
-  - "<m:common.colors.error>ЩЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЛ"
-  - "<m:common.colors.error>К <bold><p:title></bold>"
-  - "<m:common.colors.error>К <p:message>"
-  - "<m:common.colors.error>ШЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭЭМ"
+success:
+  format: "<ref:common.colors.success>? <p:message>"

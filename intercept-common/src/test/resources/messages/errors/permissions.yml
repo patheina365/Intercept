@@ -1,18 +1,18 @@
 no-permission:
   locales:
-    en_US: "<m:common.styles.prefix> <m:common.styles.error.format message='You lack permission: <m:common.colors.accent><p:permission>'>"
-    de_DE: "<m:common.styles.prefix> <m:common.styles.error.format message='Keine Berechtigung: <m:common.colors.accent><p:permission>'>"
-    fr_FR: "<m:common.styles.prefix> <m:common.styles.error.format message='Permission manquante: <m:common.colors.accent><p:permission>'>"
+    en_US: "<ref:common.styles.prefix> <ref:common.styles.error.format message='You lack permission: <ref:common.colors.accent><p:permission>'>"
+    de_DE: "<ref:common.styles.prefix> <ref:common.styles.error.format message='Keine Berechtigung: <ref:common.colors.accent><p:permission>'>"
+    fr_FR: "<ref:common.styles.prefix> <ref:common.styles.error.format message='Permission manquante: <ref:common.colors.accent><p:permission>'>"
 
 rank-required:
   locales:
     en_US:
-      - "<m:common.styles.error.box"
+      - "<ref:common.styles.error.box"
       - "  title='Access Denied'"
-      - "  message='Rank <m:common.colors.accent><p:rank><m:common.colors.error> required'>"
+      - "  message='Rank <ref:common.colors.accent><p:rank><ref:common.colors.error> required'>"
     de_DE:
-      - "<m:common.styles.error.box"
+      - "<ref:common.styles.error.box"
       - "  title='Zugriff verweigert'"
-      - "  message='Rang <m:common.colors.accent><p:rank><m:common.colors.error> erforderlich'>"
+      - "  message='Rang <ref:common.colors.accent><p:rank><ref:common.colors.error> erforderlich'>"
 
-admin-only: "<m:common.styles.prefix> <m:common.colors.error>This command is admin-only!"
+admin-only: "<ref:common.styles.prefix> <ref:common.colors.error>This command is admin-only!"
